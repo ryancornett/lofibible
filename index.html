@@ -31,69 +31,81 @@
         <div class="app">
             
             <div class="left" id="top">
-                <audio id="bible-player"></audio>
+                <audio id="bible-player" preload="metadata"></audio>
                 
-                <div class="translation-picker" title="Toggle translation">
+                <button class="translation-picker" title="Toggle translation">
                     <span id="kjv">KJV</span>
                     <span> / </span>
                     <span id="bsb" class="selected">BSB</span>
-                </div>
+                </button>
 
                 <div class="selector">
-                    <select id="book-selector"></select>
-                    <select id="chapter-selector"></select>
+                    <select id="book-selector" aria-label="Book"></select>
+                    <select id="chapter-selector" aria-label="Chapter"></select>
                 </div>
 
                 <div id="timer">00:00 / 00:00</div>
 
                 <div class="interactive-controls">
-                    <img src="assets/icons/restart.webp" title="Restart chapter" class="restart" alt="Restart" />
-                    <span id="playback-rate-selector" title="Change speed">1.00x</span>
-                    <img src="assets/icons/sun.webp" title="Toggle light/dark Bible text" class="switcher" alt="Change text theme" />
+                    <button class="restart" aria-label="Restart chapter"><img src="assets/icons/restart.webp" title="Restart chapter" alt="" /></button>
+                    <button id="playback-rate-selector" title="Change speed">1.00x</button>
+                    <button class="switcher" aria-label="Change text theme"><img src="assets/icons/sun.webp" title="Toggle light/dark Bible text" alt="" /></button>
                 </div>
 
                 <div class="play-controls">
-                    <img src="assets/icons/previous.webp" class="previous-next previous" alt="Previous" />
-                    <img src="assets/icons/play.webp" class="play-pause" alt="Play or pause" />
-                    <img src="assets/icons/next.webp" class="previous-next next" alt="Next" />
+                    <button class="previous-next previous" aria-label="Previous chapter"><img src="assets/icons/previous.webp" alt="" /></button>
+                    <button class="play-pause" aria-label="Play"><img src="assets/icons/play.webp" alt="" /></button>
+                    <button class="previous-next next" aria-label="Next chapter"><img src="assets/icons/next.webp" alt="" /></button>
                 </div>
                 
+                <div class="passage-actions">
+                    <a href="#reader">Read along</a>
+                    <button id="copy-link">Copy passage link</button>
+                </div>
+                <span id="copy-status" role="status"></span>
+                <button id="continue" hidden></button>
+                <div role="alert">
+                    <button id="retry" hidden>Narration unavailable · Retry</button>
+                </div>
                 <div class="lofi-container">
                     <div class="lofi-info">
-                        <span><a class="artist-link"><img src="assets/icons/beats.webp" id="link-icon" alt="Link icon" /></a></span>
+                        <span><a class="artist-link"><img src="assets/icons/beats.webp" id="link-icon" alt="Background track source" /></a></span>
                         <div class="track-info">
                             <p id="song-title">Track</p> 
                             <p id="song-artist">Artist</p>
                         </div>
                     </div>
                     <div class="lofi-volume-wrapper">
-                        <label for="lofi-volume"><img onclick="handleQuickMute" id="lofi-volume-icon" src="assets/icons/medium.webp" alt="Volume icon" /></label>
-                        <input type="range" id="lofi-volume" min="0" max="0.8" step="0.02" value="0.26" />
+                        <button id="mute"><img id="lofi-volume-icon" src="assets/icons/medium.webp" alt="" /></button>
+                        <input type="range" id="lofi-volume" aria-label="Background music volume" min="0" max="0.8" step="0.02" value="0.26" />
                     </div>
-                    <div class="playlist-selector" title="Choose playlist">
+                    <button class="playlist-selector" title="Choose playlist">
                         <span id="hymns-playlist">hymns</span>
                         <span id="all-tracks"> + </span>
                         <span id="chill-playlist">chill</span>
-                    </div>
+                    </button>
                 </div>
             </div>
 
-            <article class="chapter-container"></article>
+            <article class="chapter-container" id="reader" tabindex="-1" aria-labelledby="passage">
+                <h2 id="passage" aria-live="polite"></h2>
+                <div id="chapter-text"></div>
+            </article>
 
         </div>
         
         <footer>
             <div class="adaptive-play-menu">
                 <div class="adaptive-play-controls">
-                    <img src="assets/icons/restart.webp" class="restart" alt="Restart" />
-                    <img src="assets/icons/play.webp" class="play-pause" alt="Play or pause" />
-                    <a href="#top"><img src="assets/icons/to-top.webp" class="previous-next next" alt="Back to top" /></a>
+                    <button class="restart" aria-label="Restart chapter"><img src="assets/icons/restart.webp" alt="" /></button>
+                    <button class="play-pause" aria-label="Play"><img src="assets/icons/play.webp" alt="" /></button>
+                    <a href="#top"><img src="assets/icons/to-top.webp" class="previous-next" alt="Back to top" /></a>
                 </div>
             </div>
             <h1>Lofi.Bible</h1>
             
             <div class="info-icon-wrapper">
-                <img src="assets/icons/info.webp" id="info-clickable" class="footer-icon" alt="About the site" title="About the site" />
+                <button id="info-clickable" aria-haspopup="dialog"><img src="assets/icons/info.webp" class="footer-icon" alt="About the site" title="About the site" /></button>
             </div>
             <a href="https://ko-fi.com/ryancornett" target="_blank">
                 <img src="assets/icons/heart.webp" class="footer-icon" alt="Support the site" title="Support the site" />
@@ -106,11 +118,11 @@
             </a>
         </footer>
 
-        <dialog id="info-modal">
+        <dialog id="info-modal" aria-label="About Lofi.Bible">
             <div class="modal-wrapper">
-                <div id="close-info">
+                <button id="close-info">
                     <img src="assets/icons/close.webp" alt="Close"/>
-                </div>
+                </button>
                 
                 <p class="fs-0-9">Play Bible audio with lofi tracks in the background, and read along as well!</p>
 

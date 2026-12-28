@@ -261,7 +261,7 @@ transition: all ease 200ms;
     gap: 0.5rem;
 }
 
-.lofi-info > span, .lofi-volume-wrapper > label {
+.lofi-info > span, .lofi-volume-wrapper > button {
     margin-left: -0.5rem;
 }
 
@@ -341,7 +341,7 @@ input[type=range] {
     background: inherit;
 }
 input[type=range]:focus {
-    outline: none;
+    outline-offset: 4px;
 }
 input[type=range]::-webkit-slider-runnable-track {
     width: 100%;
@@ -433,10 +433,6 @@ input[type=range]::-ms-thumb {
     color: #21211e;
 }
 
-.kjv-p-top {
-    padding-top: 1.75rem;
-}
-
 .verse-heading {
     font-weight: bold;
     margin-left: 0.5rem;
@@ -463,6 +459,7 @@ input[type=range]::-ms-thumb {
 }
 
 .verse-part {
+    white-space: pre-line;
     display: inline;
 }
 
@@ -577,7 +574,7 @@ footer {
     align-items: center;
 }
 
-.adaptive-play-controls > img, .adaptive-play-controls > a > img {
+.adaptive-play-controls > button, .adaptive-play-controls > a > img {
     width: clamp(1.5rem, 1.75rem, 1.5vw);
     height: clamp(1.5rem, 1.75rem, 1.5vw);
     margin: 0 0.75rem;
@@ -701,3 +698,110 @@ footer {
     }
 
   }
+
+button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+button > img {
+    display: block;
+}
+
+.play-controls img, .restart img, .switcher img, .adaptive-play-controls button img {
+    width: 100%;
+}
+
+:is(button, a, select, input[type=range], #reader):focus-visible {
+    outline: 3px solid #ffe488;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px #26241c;
+}
+
+.passage-actions {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.passage-actions, #copy-status, #continue, #retry {
+    color: #ffecad;
+    font-size: 0.875rem;
+    text-align: center;
+    max-width: 90vw;
+}
+
+.passage-actions a {
+    color: inherit;
+}
+
+.passage-actions a, .passage-actions button, #continue, #retry, #chapter-text button {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+#copy-status:empty, [role=alert]:has([hidden]) {
+    display: none;
+}
+
+#passage {
+    font-size: 1.35rem;
+}
+
+.verse.poetry {
+    display: flex;
+    gap: 0.4rem;
+    margin-block: 0.35rem;
+}
+
+.poem-line {
+    display: block;
+}
+
+@media (width < 960px) {
+    .left {
+        box-sizing: border-box;
+        height: auto;
+        min-height: 100svh;
+        padding: 2rem 0 5rem;
+    }
+    .chapter-container {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        padding-inline: 1.25rem;
+    }
+    footer {
+        gap: min(3vw, 1rem);
+    }
+    .adaptive-play-controls > button, .adaptive-play-controls > a > img {
+        margin-inline: 1.7vw;
+    }
+    .passage-actions, #continue, #retry {
+        padding-block: 0.5rem;
+    }
+}
+
+@media (min-width: 960px) {
+    .passage-actions a {
+        display: none;
+    }
+    .app {
+        height: auto;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding-block: 1rem 5rem;
+    }
+    .left {
+        width: 18rem;
+    }
+    .interactive-controls, .play-controls {
+        width: 100%;
+        gap: 0;
+        justify-content: space-around;
+    }
+}

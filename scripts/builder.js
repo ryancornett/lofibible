@@ -1,100 +1,58 @@
-let verses = [];
-
-export default async function BuildChapter(data) {
-    return HandleBSB(data);
+function element(tag, className, text = '') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
 }
 
-async function HandleBSB(data) {
-    verses = [];
-    let arr = await data.chapter.content;
-    arr.forEach(item => {
-        if (item.type == "heading") {
-            HandleHeading(item);
-        }
-        if (item.type == "line_break") {
-            HandleLineBreak();
-        }
-        if (item.type == "hebrew_subtitle") {
-            HandleHebrewSubtitle(item);
-        }
-        if (item.type == "verse") {
-            HandleVerse(item);
-        }
-    });
-    return verses;
-}
-
-async function HandleKJV(data) {
-    console.log("Not implemented.");
-}
-
-function HandleHeading(item) {
-    let heading = document.createElement('h4');
-    heading.classList.add('verse-heading');
-    for (let i = 0; i < item.content.length; i++) {
-        heading.textContent += item.content[i];
-    }
-    verses.push(heading);
-};
-
-function HandleLineBreak() {
-    let lineBreak = document.createElement('p');
-    lineBreak.classList.add('line-break');
-    verses.push(lineBreak);
-};
-
-function HandleHebrewSubtitle(item) {
-    let hebrewSubtitle = document.createElement('h5');
-    hebrewSubtitle.classList.add('hebrew-subtitle');
-    for (let i = 0; i < item.content.length; i++) {
-        if (item.content[i].text) {
-            hebrewSubtitle.textContent += `${item.content[i].text} `;
-        }
-    }
-    verses.push(hebrewSubtitle);
-};
-
-function HandleVerse(item) {
-    let verse = document.createElement('div');
-    verse.classList.add('verse');
-    let verseNumber = document.createElement('span');
-    verseNumber.classList.add('verse-number');
-    verseNumber.textContent = item.number;
-    verse.appendChild(verseNumber);
-
-    let versePart = document.createElement('span');
-    versePart.classList.add('verse-part');
-
-    for (let i = 0; i < item.content.length; i++) {
-        let p = document.createElement('p');
-        if (typeof item.content[i] === 'string' && item.content[i].includes("BOOK")) {
+function verseNode(item) {
+    const verse = element('div', 'verse');
+    const body = element('span', 'verse-part');
+    verse.append(element('span', 'verse-number', item.number), body);
+    let line = body;
+    let afterNote = false;
+    for (const part of item.content) {
+        if (part?.noteId != null) {
+            afterNote = true;
             continue;
-        } else if (typeof item.content[i] === 'string') {
-            versePart.textContent += ` ${item.content[i]}`;
-        } else if (item.content[i] && 'poem' in item.content[i]) {
-            let poemLine = document.createElement('span');
-            let indent = item.content[i].poem;
-            poemLine.classList.add(`indent-${indent}`);
-            poemLine.textContent = `${item.content[i].text} `;
-            versePart.appendChild(poemLine);
-            if (item.content[i+1] && item.content[i+1].noteId) {
-                continue;
-            } else {
-                versePart.appendChild(p);
+        }
+        if (part?.lineBreak || part?.type === 'line_break') {
+            line.append(document.createElement('br'));
+            afterNote = false;
+            continue;
+        }
+        const value = typeof part === 'string' ? part : part?.text;
+        if (!value) continue;
+        if (Number.isInteger(part.poem)) {
+            verse.classList.add('poetry');
+            if (!afterNote || line === body || line.dataset.indent !== String(part.poem)) {
+                line = element('span', 'poem-line indent-' + part.poem);
+                line.dataset.indent = part.poem;
+                body.append(line);
             }
+        }
+        const text = value.replace(/¶\s*/g, '').replaceAll('\\n', '\n');
+        if (line.lastChild?.nodeType === Node.TEXT_NODE &&
+            !/\s$/.test(line.lastChild.data) && !/^[\s.,;:!?]/.test(text)) line.append(' ');
+        line.append(text);
+        afterNote = false;
+    }
+    return verse;
+}
 
-            if (item.content[i-1] && item.content[i-1].noteId) {
-                poemLine.classList.remove(`indent-${indent}`);
-                poemLine.textContent = "\u00A0" + poemLine.textContent;
-            }
-        } else if (item.content[i] && 'text' in item.content[i]) {
-            versePart.textContent += item.content[i].text;
+export default function BuildChapter(data) {
+    const fragment = document.createDocumentFragment();
+    for (const item of data.chapter.content) {
+        if (item.type === 'verse') {
+            fragment.append(verseNode(item), ' ');
+        } else if (item.type === 'line_break') {
+            fragment.append(element('p', 'line-break'));
+        } else if (item.type === 'heading' || item.type === 'hebrew_subtitle') {
+            const text = item.content.map(part => typeof part === 'string' ? part : part.text).join(' ');
+            fragment.append(item.type === 'heading'
+                ? element('h3', 'verse-heading', text)
+                : element('h4', 'hebrew-subtitle', text));
         }
     }
-    let placeholder = versePart.textContent;
-    let takeOutParagraphSymbols = placeholder.replace("¶ ", "");
-    let takeOutNewLineCharacters = takeOutParagraphSymbols.replace(`\\n`, "\u00A0 ");
-    versePart.textContent = takeOutParagraphSymbols;
-    verse.appendChild(versePart);
-    verses.push(verse);
-};
+    return fragment;
+}

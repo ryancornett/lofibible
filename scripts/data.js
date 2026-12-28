@@ -1550,10 +1550,46 @@ const lofi = [
     source: "https://pixabay.com/music/sola-gratia-316913/"
   },
   {
+    file: `${chillPath}/12-28-2026_Stars-Walk-the-Dusk.mp3`,
+    artist: "MileStretch",
+    title: "Stars Walk the Dusk",
+    source: "https://ryancornett.com"
+  },
+  {
+    file: `${chillPath}/12-28-2026_Sun-Stands-Still.mp3`,
+    artist: "MileStretch",
+    title: "Sun Stands Still",
+    source: "https://ryancornett.com"
+  },
+  {
+    file: `${chillPath}/12-28-2026_The-Shortening-Shadow.mp3"`,
+    artist: "MileStretch",
+    title: "The Shortening Shadow",
+    source: "https://ryancornett.com"
+  },
+  {
+    file: `${chillPath}/12-28-2026_Wings-Like-Eagles.mp3`,
+    artist: "MileStretch",
+    title: "Wings Like Eagles",
+    source: "https://ryancornett.com"
+  },
+  {
+    file: `${chillPath}/12-28-2026_They-Don't-Faint.mp3`,
+    artist: "MileStretch",
+    title: "They Don't Faint",
+    source: "https://ryancornett.com"
+  },
+  {
+    file: `${chillPath}/12-28-2026_Torch-in-the-Jar.mp3`,
+    artist: "MileStretch",
+    title: "Torch in the Jar",
+    source: "https://ryancornett.com"
+  },
+  {
     file: `${chillPath}/Post-Tenebras-Lux.mp3`,
     artist: "MileStretch",
     title: "Post Tenebras Lux",
-    source: "https://pixabay.com/music/post-tenebras-lux-316914/"
+    source: "https://ryancornett.com"
   },
 
 ];

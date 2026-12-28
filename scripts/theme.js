@@ -3,7 +3,6 @@ import { read, save } from './preferences.js';
 export default function Theme(container) {
     const switcher = document.querySelector('.switcher');
     const icon = switcher.querySelector('img');
-    switcher.classList.add('theme-switcher');
 
     function apply(light) {
         container.classList.toggle('light', light);

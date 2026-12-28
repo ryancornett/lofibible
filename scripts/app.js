@@ -300,6 +300,3 @@ if (returning) {
 
 Theme(reader);
 Footer();
-document.body.classList.remove('delayed');
-document.body.classList.add('loaded');
-document.querySelector('.background').classList.remove('flash', 'loader');

@@ -44,7 +44,11 @@
                     <select id="chapter-selector" aria-label="Chapter"></select>
                 </div>
 
-                <div id="timer">00:00 / 00:00</div>
+                <div class="timeline">
+                    <input id="seek" type="range" min="0" max="1" step="1" value="0"
+                           aria-label="Seek in chapter" disabled />
+                    <div id="timer">00:00 / --:--</div>
+                </div>
 
                 <div class="interactive-controls">
                     <button class="restart" aria-label="Restart chapter"><img src="assets/icons/restart.webp" title="Restart chapter" alt="" /></button>
@@ -59,8 +63,30 @@
                 </div>
                 
                 <div class="passage-actions">
-                    <a href="#reader">Read along</a>
-                    <button id="copy-link">Copy passage link</button>
+                    <a href="#reader" aria-label="Read along" title="Read along">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 2h10l5 5v15H5z M15 2v6h5 M9 12h7 M9 16h7"/>
+                        </svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 4v16 M5 13l7 7 7-7"/>
+                        </svg>
+                    </a>
+                    <label class="sleep">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/>
+                        </svg>
+                        <select id="sleep" aria-label="Sleep timer">
+                            <option value="off">Sleep timer</option>
+                            <option value="15">15 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">60 minutes</option>
+                            <option value="chapter">End of chapter</option>
+                        </select>
+                    </label>
+                    <button id="copy-link" title="Copy passage link">
+                        <img src="assets/icons/copy-passage.svg" alt="Copy passage link" width="22" height="22" />
+                    </button>
                 </div>
                 <span id="copy-status" role="status"></span>
                 <button id="continue" hidden></button>

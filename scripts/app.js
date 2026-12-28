@@ -4,6 +4,8 @@ import { read, save } from './preferences.js';
 import { playMusic, pauseMusic } from './music.js';
 import BuildChapter from './builder.js';
 import Footer from './footer.js';
+import { registerActions, setPassage, setPlaying, syncPosition } from './session.js';
+import sleepTimer from './sleep.js';
 import Theme from './theme.js';
 
 const player = document.querySelector('#bible-player');
@@ -12,6 +14,8 @@ const retry = document.querySelector('#retry');
 const resume = document.querySelector('#continue');
 const rate = document.querySelector('#playback-rate-selector');
 const timer = document.querySelector('#timer');
+const progress = document.querySelector('#seek');
+const sleep = sleepTimer(pause);
 const books = document.querySelector('#book-selector');
 const chapters = document.querySelector('#chapter-selector');
 const picker = document.querySelector('.translation-picker');
@@ -35,9 +39,30 @@ function format(seconds) {
 }
 
 function updateTimer() {
-    const factor = player.playbackRate;
-    timer.textContent = format((offset || player.currentTime) / factor) + ' / ' + format(player.duration / factor);
+    const { duration, playbackRate } = player;
+    const time = offset || player.currentTime;
+    const elapsed = format(time / playbackRate);
+    const total = format(duration / playbackRate);
+    timer.textContent = elapsed + ' / ' + total;
+    progress.disabled = !Number.isFinite(duration) || duration <= 0;
+    progress.max = progress.disabled ? 1 : Math.ceil(duration);
+    progress.value = progress.disabled ? 0 : Math.round(time);
+    progress.style.setProperty('--played', progress.disabled ? '0%' : (100 * time / duration) + '%');
+    progress.setAttribute('aria-valuetext', elapsed + ' of ' + total);
+    syncPosition(player);
 }
+
+function seekTo(seconds) {
+    if (!Number.isFinite(seconds) || !Number.isFinite(player.duration)) return;
+    offset = 0;
+    player.currentTime = Math.max(0, Math.min(seconds, player.duration));
+    remember();
+    updateTimer();
+}
+
+progress.addEventListener('input', () => seekTo(progress.valueAsNumber));
+player.addEventListener('durationchange', updateTimer);
+player.addEventListener('emptied', updateTimer);
 
 function remember() {
     if (started && !player.ended && !offset && Number.isFinite(player.currentTime)) {
@@ -47,6 +72,7 @@ function remember() {
 
 let lastSecond = -1;
 player.addEventListener('timeupdate', () => {
+    sleep.check();
     updateTimer();
     const second = Math.floor(player.currentTime);
     if (second !== lastSecond) {
@@ -81,6 +107,7 @@ rate.addEventListener('click', () => {
 });
 
 function showPlaying(playing) {
+    setPlaying(playing);
     for (const button of playButtons) {
         button.ariaLabel = playing ? 'Pause' : 'Play';
         button.querySelector('img').src = 'assets/icons/' + (playing ? 'pause' : 'play') + '.webp';
@@ -131,7 +158,7 @@ player.addEventListener('pause', () => {
     if (wantsPlayback && player.paused && !player.ended && !player.error) pause();
 });
 player.addEventListener('ended', () => {
-    if (player.ended && wantsPlayback) select(adjacent(selection, 1));
+    if (player.ended && wantsPlayback && !sleep.stopAtEnd()) select(adjacent(selection, 1));
 });
 retry.addEventListener('click', play);
 playButtons.forEach(button => button.addEventListener('click', () => {
@@ -198,9 +225,13 @@ function select(passage, time = 0) {
     document.querySelector('#bsb').classList.toggle('selected', translation !== KJV);
     picker.ariaLabel = translation === KJV ? 'KJV, switch to BSB' : 'BSB, switch to KJV';
     heading.textContent = label(passage);
+    setPassage(heading.textContent);
     reader.scrollTop = 0;
     copyStatus.textContent = '';
     retry.hidden = true;
+    progress.disabled = true;
+    progress.value = 0;
+    progress.style.setProperty('--played', '0%');
     timer.textContent = format(time / player.defaultPlaybackRate) + ' / --:--';
     player.src = audio[booksList[book]][chapter - 1][translation];
     if (wantsPlayback) play();
@@ -215,6 +246,17 @@ picker.addEventListener('click', () => select({
 }));
 document.querySelector('.next').addEventListener('click', () => select(adjacent(selection, 1)));
 document.querySelector('.previous').addEventListener('click', () => select(adjacent(selection, -1)));
+
+registerActions({
+    play: () => { if (!wantsPlayback) play(); },
+    pause,
+    stop: pause,
+    nexttrack: () => select(adjacent(selection, 1)),
+    previoustrack: () => select(adjacent(selection, -1)),
+    seekto: ({ seekTime }) => seekTo(seekTime),
+    seekbackward: ({ seekOffset = 10 }) => seekTo(player.currentTime - seekOffset),
+    seekforward: ({ seekOffset = 10 }) => seekTo(player.currentTime + seekOffset)
+});
 
 document.querySelector('#copy-link').addEventListener('click', async () => {
     const passage = selection;

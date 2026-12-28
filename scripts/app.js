@@ -29,7 +29,8 @@ let wantsPlayback = false;
 let attempt = 0;
 let started = false;
 let offset = 0;
-let speed = 0;
+const savedRate = read('rate');
+let speed = Math.max(0, rates.findIndex(rate => Object.values(rate)[0] === savedRate));
 let requestedText;
 
 function format(seconds) {
@@ -104,6 +105,7 @@ function setSpeed() {
 rate.addEventListener('click', () => {
     speed = (speed + 1) % rates.length;
     setSpeed();
+    save('rate', player.defaultPlaybackRate);
 });
 
 function showPlaying(playing) {
@@ -258,12 +260,21 @@ registerActions({
     seekforward: ({ seekOffset = 10 }) => seekTo(player.currentTime + seekOffset)
 });
 
+let copyTimeout;
+function showCopied() {
+    clearTimeout(copyTimeout);
+    const chip = document.createElement('span');
+    chip.textContent = 'Link copied';
+    copyStatus.replaceChildren(chip);
+    copyTimeout = setTimeout(() => chip.remove(), 3400);
+}
+
 document.querySelector('#copy-link').addEventListener('click', async () => {
     const passage = selection;
     const link = linkFor(passage);
     try {
         await navigator.clipboard.writeText(link);
-        if (selection === passage) copyStatus.textContent = 'Link copied';
+        if (selection === passage) showCopied();
     } catch {
         window.prompt('Copy passage link', link);
     }

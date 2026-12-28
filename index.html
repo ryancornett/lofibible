@@ -84,11 +84,13 @@
                             <option value="chapter">End of chapter</option>
                         </select>
                     </label>
-                    <button id="copy-link" title="Copy passage link">
-                        <img src="assets/icons/copy-passage.svg" alt="Copy passage link" width="22" height="22" />
-                    </button>
+                    <div class="copy-action">
+                        <button id="copy-link" title="Copy passage link">
+                            <img src="assets/icons/copy-passage.svg" alt="Copy passage link" width="22" height="22" />
+                        </button>
+                        <span id="copy-status" role="status" aria-atomic="true"></span>
+                    </div>
                 </div>
-                <span id="copy-status" role="status"></span>
                 <button id="continue" hidden></button>
                 <div role="alert">
                     <button id="retry" hidden>Narration unavailable · Retry</button>
@@ -96,10 +98,15 @@
                 <div class="lofi-container">
                     <div class="lofi-info">
                         <span><a class="artist-link"><img src="assets/icons/beats.webp" id="link-icon" alt="Background track source" /></a></span>
-                        <div class="track-info">
+                        <div class="track-info" aria-live="polite" aria-atomic="true">
                             <p id="song-title">Track</p> 
                             <p id="song-artist">Artist</p>
                         </div>
+                        <button id="next-track" aria-label="Next background track" title="Next background track">
+                            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                <path d="M5 5v14l11-7z M18 5h2v14h-2z" fill="currentColor"/>
+                            </svg>
+                        </button>
                     </div>
                     <div class="lofi-volume-wrapper">
                         <button id="mute"><img id="lofi-volume-icon" src="assets/icons/medium.webp" alt="" /></button>

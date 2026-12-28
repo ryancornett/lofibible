@@ -241,9 +241,23 @@ transition: all ease 200ms;
 }
 
 .lofi-info {
+    max-width: 100%;
+    text-align: center;
     font-size: 0.9rem;
     transition: all ease-in-out 350ms;
     margin-top: 1rem;
+}
+
+#next-track {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #ffecad;
+}
+
+#next-track:hover {
+    filter: drop-shadow(0 0 6px #b9970d);
 }
 
 #song-title {
@@ -261,7 +275,7 @@ transition: all ease 200ms;
     gap: 0.5rem;
 }
 
-.lofi-info > span, .lofi-volume-wrapper > button {
+.lofi-volume-wrapper > button {
     margin-left: -0.5rem;
 }
 
@@ -812,7 +826,35 @@ button > img {
     text-underline-offset: 0.25em;
 }
 
-#copy-status:empty, [role=alert]:has([hidden]) {
+#copy-status {
+    position: fixed;
+    z-index: 110;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+#copy-status > span {
+    display: block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2rem;
+    background: #ffecad;
+    color: #28251b;
+    box-shadow: 0 2px 10px #0005;
+    animation: copied 400ms ease-out 3s forwards;
+}
+
+@keyframes copied {
+    to { opacity: 0; transform: translateY(-1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #copy-status > span { animation: none; }
+}
+
+[role=alert]:has([hidden]) {
     display: none;
 }
 

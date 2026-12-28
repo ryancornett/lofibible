@@ -14,8 +14,10 @@ let list = Object.keys(lists).includes(saved.list) ? saved.list : 'all';
 let muted = saved.muted === true;
 if (Number.isFinite(saved.volume)) slider.value = saved.volume;
 
-let context, gain, track;
+let context, gain, track, lastFile;
 let attempt = 0;
+let musicRequested = false;
+player.preload = 'none';
 
 function updateMix() {
     const volume = slider.valueAsNumber;
@@ -60,8 +62,9 @@ function connect() {
 }
 
 function chooseTrack() {
-    const choices = lists[list].filter(item => item !== track);
+    const choices = lists[list].filter(item => item.file !== lastFile);
     track = choices[Math.floor(Math.random() * choices.length)] ?? lists[list][0];
+    lastFile = track.file;
     player.src = track.file;
     title.textContent = track.title;
     artist.textContent = track.artist;
@@ -69,7 +72,9 @@ function chooseTrack() {
 }
 
 function unavailable() {
-    pauseMusic();
+    // Keep the listening intent so Next can recover without restarting narration.
+    attempt++;
+    player.pause();
     track = null;
     title.textContent = 'Background music unavailable';
     artist.textContent = '';
@@ -77,6 +82,7 @@ function unavailable() {
 }
 
 export function playMusic() {
+    musicRequested = true;
     const id = ++attempt;
     try {
         connect();
@@ -91,6 +97,7 @@ export function playMusic() {
 }
 
 export function pauseMusic() {
+    musicRequested = false;
     attempt++;
     player.pause();
 }
@@ -99,18 +106,16 @@ player.addEventListener('error', () => {
     if (player.error) unavailable();
 });
 player.addEventListener('ended', () => {
-    if (player.ended) playMusic();
+    if (musicRequested && player.ended) playMusic();
 });
+function nextTrack() {
+    chooseTrack();
+    if (musicRequested) playMusic();
+}
+
+document.querySelector('#next-track').addEventListener('click', nextTrack);
 picker.addEventListener('click', () => {
     list = { all: 'hymns', hymns: 'chill', chill: 'all' }[list];
     updateMix();
-    if (player.paused) {
-        track = null;
-        title.textContent = 'Track';
-        artist.textContent = 'Artist';
-        link.removeAttribute('href');
-    } else {
-        chooseTrack();
-        playMusic();
-    }
+    nextTrack();
 });

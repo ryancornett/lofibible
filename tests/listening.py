@@ -19,6 +19,16 @@ def run(browser, width, height, mobile):
     page.on("pageerror", lambda e: errors.append(str(e)))
     # Simulate a fetch implementation that cannot cancel a late response.
     page.add_init_script("""
+        const media = navigator.mediaSession;
+        window.actions = {};
+        const register = media.setActionHandler.bind(media);
+        media.setActionHandler = (name, callback) => {
+            register(name, callback);
+            actions[name] = callback;
+        };
+        const now = Date.now;
+        window.elapsed = 0;
+        Date.now = () => now() + window.elapsed;
         const fetchOriginal = window.fetch;
         window.fetch = (url) => fetchOriginal(url);
         const create = AudioContext.prototype.createGain;
@@ -80,6 +90,55 @@ def run(browser, width, height, mobile):
     loc("#mute").press("Enter")
     assert abs(js("mix.gain.value") - .28) < .001
     play.click()
+    expect(loc("#copy-link")).to_have_accessible_name("Copy passage link")
+    if mobile:
+        expect(loc('a[href="#reader"]')).to_have_accessible_name("Read along")
+        expect(loc('a[href="#reader"] svg')).to_have_count(2)
+    seek = loc("#seek")
+    expect(seek).to_be_enabled()
+    seek.press("Home")
+    seek.press("ArrowRight")
+    assert voice.evaluate("a=>a.paused && a.currentTime === 1")
+    js("actions.seekto({seekTime: 12})")
+    js("actions.seekbackward({})")
+    assert voice.evaluate("a=>a.currentTime === 2")
+    js("actions.seekforward({seekOffset: 3})")
+    expect(seek).to_have_value("5")
+    js("actions.nexttrack()")
+    assert js("navigator.mediaSession.metadata.title === 'John 2 · BSB'")
+    js("actions.previoustrack()")
+    expect(title).to_have_text("John 1 · BSB")
+    assert voice.evaluate("a=>a.paused")
+    js("actions.play()")
+    wait("document.querySelector('audio').currentTime > .1")
+    assert js("navigator.mediaSession.playbackState === 'playing'")
+    seek.click(position={"x": 120, "y": 12})
+    assert voice.evaluate("a=>!a.paused && a.currentTime > 10")
+    js("actions.pause()")
+    assert js("music.paused && navigator.mediaSession.playbackState === 'paused'")
+    menu = loc("#sleep")
+    menu.select_option("chapter")
+    play.click()
+    voice.evaluate("a=>a.currentTime=a.duration-.15")
+    expect(menu).to_have_value("off")
+    expect(title).to_have_text("John 1 · BSB")
+    assert js("music.paused && document.querySelector('audio').paused")
+    menu.select_option("60")
+    menu.select_option("off")
+    play.click()
+    wait("!document.querySelector('audio').paused")
+    js("window.elapsed += 3600001; document.dispatchEvent(new Event('visibilitychange'))")
+    assert not voice.evaluate("a=>a.paused")
+    for minutes in (15, 30, 45, 60):
+        menu.select_option(str(minutes))
+        if minutes != 15:
+            play.click()
+        wait("!document.querySelector('audio').paused")
+        js("ms=>{window.elapsed += ms; document.dispatchEvent(new Event('visibilitychange'))}", minutes*60000-1000)
+        assert not voice.evaluate("a=>a.paused")
+        js("window.elapsed += 1001; document.dispatchEvent(new Event('visibilitychange'))")
+        expect(menu).to_have_value("off")
+        assert js("music.paused && document.querySelector('audio').paused")
     loc(".switcher").press("Space")
     assert js("document.querySelector('#reader').classList.contains('light')")
     loc("#playback-rate-selector").press("Enter")
